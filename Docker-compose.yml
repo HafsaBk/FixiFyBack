@@ -1,0 +1,396 @@
+version: '3.8'
+services:
+  # Bases MySQL dédiées
+  mysql-user:
+    image: mysql:8.3
+    container_name: mysql-user-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: userdb
+      MYSQL_USER: useruser
+      MYSQL_PASSWORD: userpass
+    ports:
+      - "33061:3306"
+    volumes:
+      - mysql_user_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-admin:
+    image: mysql:8.3
+    container_name: mysql-admin-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: admindb
+      MYSQL_USER: adminuser
+      MYSQL_PASSWORD: adminpass
+    ports:
+      - "33062:3306"
+    volumes:
+      - mysql_admin_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-auth:
+    image: mysql:8.3
+    container_name: mysql-auth-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: authdb
+      MYSQL_USER: authuser
+      MYSQL_PASSWORD: authpass
+    ports:
+      - "33063:3306"
+    volumes:
+      - mysql_auth_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-delivery:
+    image: mysql:8.3
+    container_name: mysql-delivery-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: deliverydb
+      MYSQL_USER: deliveryuser
+      MYSQL_PASSWORD: deliverypass
+    ports:
+      - "33064:3306"
+    volumes:
+      - mysql_delivery_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-marketplace:
+    image: mysql:8.3
+    container_name: mysql-marketplace-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: marketdb
+      MYSQL_USER: marketuser
+      MYSQL_PASSWORD: marketpass
+    ports:
+      - "33065:3306"
+    volumes:
+      - mysql_marketplace_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-notification:
+    image: mysql:8.3
+    container_name: mysql-notification-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: notifdb
+      MYSQL_USER: notifuser
+      MYSQL_PASSWORD: notifpass
+    ports:
+      - "33066:3306"
+    volumes:
+      - mysql_notification_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-payment:
+    image: mysql:8.3
+    container_name: mysql-payment-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: paymentdb
+      MYSQL_USER: paymentuser
+      MYSQL_PASSWORD: paymentpass
+    ports:
+      - "33067:3306"
+    volumes:
+      - mysql_payment_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  mysql-repair:
+    image: mysql:8.3
+    container_name: mysql-repair-dock
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: repairdb
+      MYSQL_USER: repairuser
+      MYSQL_PASSWORD: repairpass
+    ports:
+      - "33068:3306"
+    volumes:
+      - mysql_repair_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 4
+
+  # Tes microservices
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-dock
+    ports:
+      - '8762:8762'
+    expose:
+      - '8762'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8762/actuator/health" ]
+      interval: 10s
+      retries: 4
+
+  config-service:
+    build: ./config-service
+    container_name: config-dock
+    ports:
+      - '8888:8888'
+    expose:
+      - '8888'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8888/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-dock
+    ports:
+      - '9999:9999'
+    expose:
+      - '9999'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:9999/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+    depends_on:
+      config-service:
+        condition: service_healthy
+
+  user-service:
+    build: ./user-service
+    container_name: user-dock
+    ports:
+      - '8081:8081'
+    expose:
+      - '8081'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8081/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-user:3306/userdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=useruser
+      - SPRING_DATASOURCE_PASSWORD=userpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-user:
+        condition: service_healthy
+
+  admin-service:
+    build: ./admin-service
+    container_name: admin-dock
+    ports:
+      - '8082:8082'
+    expose:
+      - '8082'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8082/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-admin:3306/admindb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=adminuser
+      - SPRING_DATASOURCE_PASSWORD=adminpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-admin:
+        condition: service_healthy
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-dock
+    ports:
+      - '8083:8083'
+    expose:
+      - '8083'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8083/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-auth:3306/authdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=authuser
+      - SPRING_DATASOURCE_PASSWORD=authpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-auth:
+        condition: service_healthy
+
+  delivery-service:
+    build: ./delivery-service
+    container_name: delivery-dock
+    ports:
+      - '8084:8084'
+    expose:
+      - '8084'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8084/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-delivery:3306/deliverydb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=deliveryuser
+      - SPRING_DATASOURCE_PASSWORD=deliverypass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-delivery:
+        condition: service_healthy
+
+  marketplace-service:
+    build: ./marketplace-service
+    container_name: marketplace-dock
+    ports:
+      - '8085:8085'
+    expose:
+      - '8085'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8085/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-marketplace:3306/marketdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=marketuser
+      - SPRING_DATASOURCE_PASSWORD=marketpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-marketplace:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-dock
+    ports:
+      - '8086:8086'
+    expose:
+      - '8086'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8086/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-notification:3306/notifdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=notifuser
+      - SPRING_DATASOURCE_PASSWORD=notifpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-notification:
+        condition: service_healthy
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-dock
+    ports:
+      - '8087:8087'
+    expose:
+      - '8087'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8087/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-payment:3306/paymentdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=paymentuser
+      - SPRING_DATASOURCE_PASSWORD=paymentpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-payment:
+        condition: service_healthy
+
+  repair-service:
+    build: ./repair-service
+    container_name: repair-dock
+    ports:
+      - '8088:8088'
+    expose:
+      - '8088'
+    healthcheck:
+      test: [ "CMD","curl","-f", "http://localhost:8088/actuator/health" ]
+      interval: 10s
+      retries: 4
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-dock:8762/eureka
+      - CONFIG_SERVICE_URL=http://config-dock:8888
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-repair:3306/repairdb?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=repairuser
+      - SPRING_DATASOURCE_PASSWORD=repairpass
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    depends_on:
+      config-service:
+        condition: service_healthy
+      mysql-repair:
+        condition: service_healthy
+
+volumes:
+  mysql_user_data:
+  mysql_admin_data:
+  mysql_auth_data:
+  mysql_delivery_data:
+  mysql_marketplace_data:
+  mysql_notification_data:
+  mysql_payment_data:
+  mysql_repair_data:
