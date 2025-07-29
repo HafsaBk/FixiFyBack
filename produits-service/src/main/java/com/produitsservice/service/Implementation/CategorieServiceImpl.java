@@ -2,7 +2,7 @@ package com.produitsservice.service.Implementation;
 import com.produitsservice.dto.get.CategorieGetDto;
 import com.produitsservice.dto.post.CategoriePostDto;
 import com.produitsservice.entity.Categorie;
-import com.produitsservice.facade.CategorieService;
+import com.produitsservice.service.facade.CategorieService;
 import com.produitsservice.repository.CategorieRepository;
 import com.produitsservice.transformer.CategorieTransformer;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CategorieServiceImpl  implements CategorieService {
     private final CategorieRepository categorieRepository;
-    private final CategorieTransformer categorieTransformer;
+    private final com.produitsservice.service.Implementation.CategorieTransformer categorieTransformer;
 
     @Override
     @Transactional

@@ -2,7 +2,8 @@ package com.produitsservice.controllers;
 
 import com.produitsservice.dto.get.ProduitGetDto;
 import com.produitsservice.dto.post.ProduitPostDto;
-import com.produitsservice.service.ProduitService;
+import com.produitsservice.service.Implementation.ProduitServiceImpl;
+import com.produitsservice.service.facade.ProduitService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -4,4 +4,12 @@ public class StockPostDto {
     private int quantite;
     private StatutStock statut;
     private Long produitId;
+
+    public Object getQuantite() {
+        return null;
+    }
+
+    public Object getStatut() {
+        return null;
+    }
 }

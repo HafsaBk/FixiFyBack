@@ -12,7 +12,6 @@ import com.produitsservice.repository.CategorieRepository;
 import com.produitsservice.repository.FournisseurRepository;
 import com.produitsservice.repository.ProduitRepository;
 import com.produitsservice.repository.StockRepository;
-import com.produitsservice.transformer.ProduitTransformer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

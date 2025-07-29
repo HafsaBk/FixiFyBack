@@ -1,6 +1,14 @@
 package com.produitsservice.entity;
 import javax.persistence.*;
+import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.Builder;
+
+@Getter
+@Setter
+@Builder
 @Entity
 public class Categorie {
     @Id
@@ -23,4 +31,16 @@ public class Categorie {
 
     public List<Produit> getProduits() { return produits; }
     public void setProduits(List<Produit> produits) { this.produits = produits; }
+
+    public Categorie(Long idCategorie, String nom , String description)
+    {
+        this.idCategorie=idCategorie;
+        this.nom=nom;
+        this.description=description;
+        this.produits = new ArrayList<>();
+    }
+    public Categorie()
+    {
+
+    }
 }

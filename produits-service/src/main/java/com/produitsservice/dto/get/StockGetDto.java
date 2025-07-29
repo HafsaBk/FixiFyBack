@@ -5,4 +5,20 @@ public class StockGetDto {
     private int quantite;
     private StatutStock statut;
     private Long produitId;
+
+    public static Object builder() {
+        return null;
+    }
+
+    public Object getStatut() {
+        return null;
+    }
+
+    public Object getQuantite() {
+        return null;
+    }
+
+    public Object getIdStock() {
+        return null;
+    }
 }

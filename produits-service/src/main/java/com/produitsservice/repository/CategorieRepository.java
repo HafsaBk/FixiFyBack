@@ -1,7 +1,12 @@
 package com.produitsservice.repository;
 
+import com.produitsservice.entity.Categorie;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.Optional;
 
-public interface CategorieRepository {
-    Optional<Object> findById(Long id);
+@Repository
+public interface CategorieRepository extends JpaRepository<Categorie,Long> {
+    Optional<Categorie> findById(Long id);
 }
