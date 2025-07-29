@@ -12,4 +12,8 @@ public class ImageProduit {
 
     @ManyToOne
     private Produit produit;
+
+    public static com.stripe.net.StripeRequest builder() {
+        return null;
+    }
 }

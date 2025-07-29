@@ -27,7 +27,7 @@ public class FournisseurTransformer {
 
     public Fournisseur transformPutDTOToEntity(FournisseurGetDto dto) {
         Fournisseur fournisseur = new Fournisseur();
-        fournisseur.setIdFournisseur(dto.getIdFournisseur());
+        fournisseur.setIdFournisseur((Long) dto.getIdFournisseur());
         fournisseur.setNom(dto.getNom());
         fournisseur.setAdresse(dto.getAdresse());
         fournisseur.setTelephone(dto.getTelephone());

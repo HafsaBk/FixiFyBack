@@ -1,10 +1,11 @@
 package com.produitsservice.transformer;
 import com.produitsservice.dto.get.ProduitGetDto;
 import com.produitsservice.dto.post.ProduitPostDto;
+import com.produitsservice.entity.ImageProduit;
 import com.produitsservice.entity.Produit;
-import org.springframework.stereotype.Component;
+
 import java.util.stream.Collectors;
-public class ProduitTransformer extends AbstractTransformer<ProduitPostDto, ProduitGetDto, Produit> {
+public  class ProduitTransformer extends AbstractTransformer<ProduitPostDto, ProduitGetDto, Produit> {
     @Override
     public Produit transformPostDTOToEntity(ProduitPostDto dto) {
         return Produit.builder()
@@ -25,7 +26,7 @@ public class ProduitTransformer extends AbstractTransformer<ProduitPostDto, Prod
                 .prix(entity.getPrix())
                 .quantiteDisponible(entity.getQuantiteDisponible())
                 .etat(entity.getEtat())
-                .categorieId(entity.getCategorie() != null ? entity.getCategorie().getIdCategorie() : null)
+                .categorieId(entity.getCategorie() != null ? entity.getCategorie().getClass() : null)
                 .fournisseurId(entity.getFournisseur() != null ? entity.getFournisseur().getIdFournisseur() : null)
                 .imagesIds(entity.getImages() != null ?
                         entity.getImages().stream().map(ImageProduit::getIdImage).collect(Collectors.toList()) : null)
@@ -43,5 +44,15 @@ public class ProduitTransformer extends AbstractTransformer<ProduitPostDto, Prod
                 .quantiteDisponible(dto.getQuantiteDisponible())
                 .etat(dto.getEtat())
                 .build();
+    }
+
+    @Override
+    public ProduitGetDto transformDTOToEntity(ProduitPostDto dto) {
+        return null;
+    }
+
+    @Override
+    public ProduitPostDto transformEntityToDTO(ProduitGetDto entity) {
+        return null;
     }
 }

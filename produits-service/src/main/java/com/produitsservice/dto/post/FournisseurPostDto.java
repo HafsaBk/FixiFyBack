@@ -5,4 +5,16 @@ public class FournisseurPostDto {
     private String adresse;
     private String email;
     private String telephone;
+
+    public String getNom() {
+        return null;
+    }
+
+    public String getAdresse() {
+        return null;
+    }
+
+    public String getTelephone() {
+        return null;
+    }
 }
