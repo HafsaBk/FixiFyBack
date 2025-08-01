@@ -3,6 +3,11 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/FixiFy.iml" filepath="$PROJECT_DIR$/FixiFy.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FixiFyBackend-saad-dev/admins-service/admins-service.iml" filepath="$PROJECT_DIR$/FixiFyBackend-saad-dev/admins-service/admins-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FixiFyBackend-saad-dev/clients-service/clients-service.iml" filepath="$PROJECT_DIR$/FixiFyBackend-saad-dev/clients-service/clients-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FixiFyBackend-saad-dev/commandes-service/commandes-service.iml" filepath="$PROJECT_DIR$/FixiFyBackend-saad-dev/commandes-service/commandes-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FixiFyBackend-saad-dev/produits-service/produits-service.iml" filepath="$PROJECT_DIR$/FixiFyBackend-saad-dev/produits-service/produits-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FixiFyBackend-saad-dev/reparateurs-service/reparateurs-service.iml" filepath="$PROJECT_DIR$/FixiFyBackend-saad-dev/reparateurs-service/reparateurs-service.iml" />
     </modules>
   </component>
 </project>
